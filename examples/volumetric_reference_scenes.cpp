@@ -76,7 +76,7 @@ bool render_fallback(const std::filesystem::path& path){
  auto image=background(160,90);pf::DepthField depth{160,90,std::vector<float>(160*90,.92f)};
  for(int y=0;y<90;++y)for(int x=68;x<78;++x){
   depth.values[std::size_t(y)*160+x]=.18f;
-  for(int yy=0;yy<90;++yy)image.set(x,yy,{.012,.018,.025,1});
+  image.set(x,y,{.012,.018,.025,1});
  }
  pf::ScreenSpaceLight light;light.position={.91,.48};light.depth=.92;
  light.intensity=2.4;light.radius=1.0;light.color={.7,.82,1,1};
@@ -85,7 +85,8 @@ bool render_fallback(const std::filesystem::path& path){
 }
 bool render_near_plane(const std::filesystem::path& path){
  auto image=background(160,90);auto scene=forest_scene(false);
- scene.signed_distance=[](pf::Vec3 p){return std::min(p.z+.08,forest_scene(false).signed_distance(p));};
+ const auto forest_sdf=scene.signed_distance;
+ scene.signed_distance=[forest_sdf](pf::Vec3 p){return std::min(p.z+.08,forest_sdf(p));};
  auto light=flashlight();auto cfg=settings();cfg.near_plane=.1;
  pf::apply_volumetric_lighting(image,[](int x,int y){return camera_ray(x,y,160,90);},
                                light,cfg,scene);
