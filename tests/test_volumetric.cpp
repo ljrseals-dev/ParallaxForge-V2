@@ -33,6 +33,17 @@ int main(){try{using namespace pf;
  VolumeScene near_scene;near_scene.signed_distance=[](Vec3 p){return p.z+.08;};near_scene.density=[](Vec3){return 1.0;};
  auto near_out=integrate_volumetric(VolumeRay{{0,0,0},{0,0,-1}},l,s,near_scene);
  ck(near_out.view_samples==0&&near_out.occluded&&std::isfinite(near_out.transmittance),"near-plane intersection unstable");
+ // Exercise the integrated 3D renderer entry point with its terrain SDF
+ // and built-in world-space atmospheric density.
+ Scene demo_scene=forest_ruins_scene();demo_scene.castle=false;
+ Camera demo_camera;Image integrated(24,16);
+ VolumeLight demo_light;demo_light.position={0,3,0};demo_light.direction={0,0,1};
+ demo_light.intensity=80;demo_light.radius=40;demo_light.inner_cone_cos=.4;demo_light.outer_cone_cos=-.9;
+ VolumetricSettings demo_settings=s;demo_settings.view_steps=12;demo_settings.shadow_steps=8;
+ render_3d_volumetric_demo(integrated,demo_scene,demo_camera,0,demo_light,demo_settings);
+ ck(integrated.pixels.size()==24u*16u*3u,"integrated 3D volumetric render returned invalid image");
+ for(auto channel:integrated.pixels)ck(std::isfinite(double(channel)),"integrated 3D render emitted non-finite pixel");
+
  bool rejected=false;try{auto bad=s;bad.view_steps=1;(void)integrate_volumetric(ray,l,bad,forest);}catch(const std::invalid_argument&){rejected=true;}
  ck(rejected,"invalid sample count accepted");
  std::cout<<"PASS "<<n<<" volumetric assertions\n";return 0;
