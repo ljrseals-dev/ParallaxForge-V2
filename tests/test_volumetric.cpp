@@ -1,5 +1,6 @@
 #include "parallaxforge/volumetric.hpp"
 #include <algorithm>
+#include <algorithm>
 #include <cmath>
 #include <iostream>
 #include <stdexcept>
