@@ -30,7 +30,7 @@ int main(){try{using namespace pf;
  auto dark=integrate_volumetric(ray,l,s,wall);
  ck(dark.radiance.r==0&&dark.radiance.g==0&&dark.radiance.b==0&&dark.shadow_samples>0,"fully occluded light leaked");
  // Camera near-plane crossing: begin at near distance, then stop at opaque plane.
- VolumeScene near_scene;near_scene.signed_distance=[](Vec3 p){return -(p.z+.08);};near_scene.density=[](Vec3){return 1.0;};
+ VolumeScene near_scene;near_scene.signed_distance=[](Vec3 p){return p.z+.08;};near_scene.density=[](Vec3){return 1.0;};
  auto near_out=integrate_volumetric(VolumeRay{{0,0,0},{0,0,-1}},l,s,near_scene);
  ck(near_out.view_samples==0&&near_out.occluded&&std::isfinite(near_out.transmittance),"near-plane intersection unstable");
  bool rejected=false;try{auto bad=s;bad.view_steps=1;(void)integrate_volumetric(ray,l,bad,forest);}catch(const std::invalid_argument&){rejected=true;}
