@@ -29,4 +29,8 @@ VolumetricResult integrate_volumetric(const VolumeRay&,const VolumeLight&,const 
 ScreenSpaceResult integrate_screen_space_fallback(const DepthField&,Vec2 pixel,double pixel_depth,const ScreenSpaceLight&,const VolumetricSettings&);
 void apply_volumetric_lighting(Image&,const std::function<VolumeRay(int,int)>&,const VolumeLight&,const VolumetricSettings&,const VolumeScene&);
 void apply_screen_space_fallback(Image&,const DepthField&,const ScreenSpaceLight&,const VolumetricSettings&);
+
+// Integrated 3D demo path using the backend terrain/ruins SDF and world-space fog.
+void render_3d_volumetric_demo(Image&,const Scene&,const Camera&,double time,
+                               const VolumeLight&,const VolumetricSettings&);
 } // namespace pf
