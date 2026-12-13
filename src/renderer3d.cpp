@@ -148,7 +148,7 @@ void Renderer::render_3d_demo(Image&out,const Scene&s,const Camera&cam,double ti
 
 void render_3d_volumetric_demo(Image&out,const Scene&s,const Camera&cam,double time,
                                const VolumeLight&light,const VolumetricSettings&settings){
- render_3d_demo(out,s,cam,time);
+ Renderer::render_3d_demo(out,s,cam,time);
  World w{palette(s.mood),{},s.seed,s.castle,float(time)};
  float az=(w.p.sun_x-.5f)*1.1f,el=(.56f-w.p.sun_y)*.9f+.04f;
  w.sun=norm({std::sin(az),std::max(el,.09f),-std::cos(az)});
