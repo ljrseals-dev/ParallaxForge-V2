@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "license": "MIT",
+  "depth_convention": {
+    "normalized": true,
+    "near": 0,
+    "far": 1
+  },
+  "scenes": [
+    {
+      "id": "flashlight-through-forest",
+      "renderer": "world-space-sdf",
+      "test": "procedural forest density with trunk occlusion",
+      "golden_status": "awaiting-independent-reference"
+    },
+    {
+      "id": "screen-space-fallback",
+      "renderer": "depth-buffer-fallback",
+      "test": "clear depth and foreground depth discontinuity",
+      "golden_status": "awaiting-independent-reference"
+    },
+    {
+      "id": "fully-occluded-light",
+      "renderer": "world-space-sdf",
+      "test": "opaque SDF blocker between medium and spotlight",
+      "golden_status": "awaiting-independent-reference"
+    },
+    {
+      "id": "light-intersects-camera-near-plane",
+      "renderer": "world-space-sdf",
+      "test": "opaque plane intersects the camera near-plane",
+      "golden_status": "awaiting-independent-reference"
+    }
+  ],
+  "golden_policy": {
+    "auto_update": false,
+    "requires_independent_reference": true,
+    "requires_per_scene_max_and_mean_error_limits": true
+  }
+}
