@@ -1,5 +1,6 @@
 // 3D: ray-marched mountain valley, mirror lake and SDF ruins. Real perspective parallax.
 #include "paint.hpp"
+#include "parallaxforge/volumetric.hpp"
 namespace pf {
 using namespace paint;
 namespace {
@@ -143,5 +144,32 @@ void Renderer::render_3d_demo(Image&out,const Scene&s,const Camera&cam,double ti
    Color e=linear_to_srgb({tone(a.r),tone(a.g),tone(a.b),1});
    out.set(x,y,{e.r,e.g,e.b,1});
   }});
+}
+
+void render_3d_volumetric_demo(Image&out,const Scene&s,const Camera&cam,double time,
+                               const VolumeLight&light,const VolumetricSettings&settings){
+ Renderer::render_3d_demo(out,s,cam,time);
+ World w{palette(s.mood),{},s.seed,s.castle,float(time)};
+ float az=(w.p.sun_x-.5f)*1.1f,el=(.56f-w.p.sun_y)*.9f+.04f;
+ w.sun=norm({std::sin(az),std::max(el,.09f),-std::cos(az)});
+ VolumeScene volume;
+ volume.signed_distance=[w](Vec3 p){
+  float emission=0;
+  return std::min(double(p.y-w.terrain(float(p.x),float(p.z),6)),
+                  double(w.ruins({float(p.x),float(p.y),float(p.z)},emission)));
+ };
+ volume.density=[w](Vec3 p){
+  float altitude=std::exp(-std::max(float(p.y)+1.f,0.f)*.18f);
+  float variation=fbm(float(p.x)*.07f,float(p.z)*.07f,w.seed+83,4);
+  return std::max(0.0,(.025+.18*double(altitude))*(.7+.6*double(variation)));
+ };
+ V eye{float(cam.position3d.x),2.4f+float(cam.position3d.y),9+float(cam.position3d.z)};
+ const float focal=float(focal_length_pixels(out.height,s.vertical_fov));
+ apply_volumetric_lighting(out,[&](int x,int y){
+  float px=float(x)+.5f-float(out.width)*.5f;
+  float py=float(out.height)*.5f-(float(y)+.5f);
+  V direction=norm({px/focal,py/focal+.07f,-1});
+  return VolumeRay{{eye.x,eye.y,eye.z},{direction.x,direction.y,direction.z}};
+ },light,settings,volume);
 }
 }
